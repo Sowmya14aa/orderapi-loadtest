@@ -1,0 +1,21 @@
+# Build outputs
+app/target/
+*.jar
+*.class
+
+# Local MySQL / temp benchmark data
+.mysql_tmp/
+mysql_tmp/
+*.log
+*.pid
+
+# OS & IDE files
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.iml
+
+# Python cache
+__pycache__/
+*.pyc
