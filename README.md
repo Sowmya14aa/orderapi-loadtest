@@ -1,6 +1,7 @@
 # OrderAPI LoadTest
 
 **Live dashboard:** https://sowmya14aa.github.io/orderapi-loadtest/
+**Live API:** https://orderapi-loadtest.onrender.com/api/orders/search?email=customer_042@shopmail.test&status=DELIVERED&limit=20
 
 A simple order search API built with **Spring Boot**, **MySQL 8**, and **Apache JMeter 5.6.3**.
 
