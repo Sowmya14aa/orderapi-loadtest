@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OrderAPI LoadTest — Live Performance &amp; SQL Index Lab</title>
+  <meta name="description" content="Interactive dashboard showing real Apache JMeter 5.6.3 load test results before and after adding a single MySQL 8 composite index to a Spring Boot Order Search API." />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <!-- Header -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="brand">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <span>OrderAPI LoadTest</span>
+      </div>
+      <nav class="nav-links" aria-label="Primary navigation">
+        <a href="#results">Results</a>
+        <a href="#simulator">How It Works</a>
+        <a href="#explain">SQL EXPLAIN</a>
+        <a href="#api">API &amp; Run</a>
+        <a class="nav-cta" href="https://github.com/Sowmya14aa/orderapi-loadtest" target="_blank" rel="noopener noreferrer">GitHub Repo</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- Hero -->
+    <section class="hero">
+      <div class="container">
+        <div class="badge-row">
+          <span class="pill pill-dark">Live Results Dashboard</span>
+          <span class="pill">Spring Boot 3.4.2</span>
+          <span class="pill">MySQL 8.0</span>
+          <span class="pill">Apache JMeter 5.6.3</span>
+          <span class="pill pill-green">0.00% Error Rate</span>
+        </div>
+        <h1>How ONE SQL Index Made an Order Search API Up to <span class="accent-green">11.7&times; Faster</span></h1>
+        <p class="hero-sub">
+          A beginner-friendly, fully reproducible QA performance testing project. Every metric on this page is loaded live from
+          <code>results/summary.json</code> &mdash; generated directly from real Apache JMeter <code>.jtl</code> test logs across
+          <strong>10,000 seeded e-commerce orders</strong>.
+        </p>
+        <div class="hero-actions">
+          <a href="#results" class="btn btn-primary">Explore Real Results</a>
+          <a href="#simulator" class="btn btn-secondary">Try the Book Analogy Simulator</a>
+        </div>
+
+        <!-- 3-Step Story Cards -->
+        <div class="steps-grid">
+          <article class="step-card">
+            <span class="step-num">Step 1</span>
+            <h3>Build &amp; Seed the API</h3>
+            <p>A clean Spring Boot REST API connected to MySQL 8 with <strong>10,000 realistic orders</strong> (500 customers &times; 20 orders each, 4 per status).</p>
+          </article>
+          <article class="step-card">
+            <span class="step-num step-before">Step 2</span>
+            <h3>Test BEFORE Optimization</h3>
+            <p>Simulate <strong>5, 50, and 100 concurrent users</strong> using Apache JMeter in non-GUI mode with <em>no search index</em>. MySQL scans all 10,000 rows every time.</p>
+          </article>
+          <article class="step-card">
+            <span class="step-num step-after">Step 3</span>
+            <h3>Add 1 Index &amp; Re-Test</h3>
+            <p>Add one composite index &mdash; like a <strong>Table of Contents in a book</strong> &mdash; re-run the exact same JMeter test, and compare BEFORE vs. AFTER.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Interactive Results Section -->
+    <section id="results" class="section">
+      <div class="container">
+        <div class="section-head">
+          <h2>Interactive Benchmark Results</h2>
+          <p>Switch concurrency levels to inspect real measured numbers loaded from <code>./data/summary.json</code>.</p>
+        </div>
+
+        <!-- Concurrency Switcher -->
+        <div class="tab-bar" role="tablist" aria-label="Concurrent users">
+          <button class="tab-btn active" role="tab" aria-selected="true" data-users="5">5 Concurrent Users</button>
+          <button class="tab-btn" role="tab" aria-selected="false" data-users="50">50 Concurrent Users</button>
+          <button class="tab-btn" role="tab" aria-selected="false" data-users="100">100 Concurrent Users</button>
+        </div>
+
+        <!-- KPI Cards -->
+        <div id="kpi-grid" class="kpi-grid" aria-live="polite">
+          <!-- Populated dynamically by app.js -->
+        </div>
+
+        <!-- Dynamic Insight Callout -->
+        <div id="insight-box" class="callout">
+          <!-- Populated dynamically by app.js -->
+        </div>
+
+        <!-- Interactive Chart Card -->
+        <div class="card chart-card">
+          <div class="chart-header">
+            <div>
+              <h3 id="chart-title">Average Response Time (ms)</h3>
+              <p id="chart-subtitle">Lower is better &mdash; exact JMeter measurements across all 3 user levels.</p>
+            </div>
+            <div class="metric-pills" role="group" aria-label="Select chart metric">
+              <button class="metric-btn active" data-metric="avg_ms">Avg</button>
+              <button class="metric-btn" data-metric="p50_ms">p50</button>
+              <button class="metric-btn" data-metric="p95_ms">p95</button>
+              <button class="metric-btn" data-metric="p99_ms">p99</button>
+              <button class="metric-btn" data-metric="max_ms">Max</button>
+              <button class="metric-btn" data-metric="rps">RPS</button>
+            </div>
+          </div>
+          <div class="legend">
+            <span><i class="swatch swatch-before"></i> BEFORE (No Index)</span>
+            <span><i class="swatch swatch-after"></i> AFTER (Composite Index)</span>
+          </div>
+          <div id="interactive-chart" class="svg-chart-wrap" aria-label="Before vs After comparison bar chart"></div>
+        </div>
+
+        <!-- Full Summary Table -->
+        <div class="card table-card">
+          <h3>Complete Comparison Table (All Metrics)</h3>
+          <div class="table-scroll">
+            <table id="full-table">
+              <thead>
+                <tr>
+                  <th>Users</th>
+                  <th>Metric</th>
+                  <th>BEFORE (No Index)</th>
+                  <th>AFTER (Composite Index)</th>
+                  <th>Change</th>
+                </tr>
+              </thead>
+              <tbody>
+                <!-- Populated dynamically by app.js -->
+              </tbody>
+            </table>
+          </div>
+          <p class="table-note">
+            Also available as static charts:
+            <a href="./data/before_vs_after_chart.png" target="_blank" rel="noopener noreferrer">PNG Chart</a> &middot;
+            <a href="./data/before_vs_after_chart.svg" target="_blank" rel="noopener noreferrer">SVG Chart</a> &middot;
+            <a href="./data/summary.json" target="_blank" rel="noopener noreferrer">summary.json</a> &middot;
+            <a href="https://github.com/Sowmya14aa/orderapi-loadtest/tree/main/results" target="_blank" rel="noopener noreferrer">Raw JMeter .jtl Proof Files</a>
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Visual Book Analogy Simulator -->
+    <section id="simulator" class="section section-alt">
+      <div class="container">
+        <div class="section-head">
+          <h2>Why Did It Get Faster? (The Book Analogy)</h2>
+          <p>
+            Imagine searching a <strong>10,000-page book</strong> for one customer's <code>DELIVERED</code> orders.
+            Each square below represents <strong>100 database rows</strong> (100 squares = 10,000 orders).
+          </p>
+        </div>
+
+        <div class="card sim-card">
+          <div class="sim-controls">
+            <button id="sim-before-btn" class="btn btn-danger">Run WITHOUT Index (Full Scan)</button>
+            <button id="sim-after-btn" class="btn btn-success">Run WITH Composite Index (Direct Jump)</button>
+            <button id="sim-reset-btn" class="btn btn-secondary">Reset</button>
+          </div>
+          <div id="sim-grid" class="sim-grid" aria-label="10,000 order row scan visualization"></div>
+          <div id="sim-status" class="sim-status">
+            Click either button above to compare scanning all <strong>10,000 rows</strong> vs. jumping directly to <strong>4 matching rows</strong>.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- MySQL EXPLAIN Section -->
+    <section id="explain" class="section">
+      <div class="container">
+        <div class="section-head">
+          <h2>Proof From MySQL: <code>EXPLAIN</code> &amp; <code>EXPLAIN ANALYZE</code></h2>
+          <p>The exact SQL query executed by <code>OrderRepository.java</code> and the single index added in <code>db/03_add_index.sql</code>.</p>
+        </div>
+
+        <div class="two-col">
+          <div class="card">
+            <h3>Exact API Search Query</h3>
+            <pre class="code-block"><code>SELECT id, order_number, customer_name, customer_email, status,
+       category, city, payment_method, total_amount, notes, created_at
+FROM orders
+WHERE customer_email = ?
+  AND status = ?
+ORDER BY created_at DESC
+LIMIT 20;</code></pre>
+          </div>
+          <div class="card">
+            <h3>The ONE Line That Fixed It</h3>
+            <pre class="code-block code-block-green"><code>CREATE INDEX idx_orders_email_status_created
+ON orders (customer_email, status, created_at DESC);</code></pre>
+            <p class="mini-note">
+              <strong>Leftmost Prefix Rule:</strong> equality filters first (<code>customer_email</code>, then <code>status</code>), followed by the sort column (<code>created_at DESC</code>) so MySQL skips filesort completely.
+            </p>
+          </div>
+        </div>
+
+        <div class="card table-card" style="margin-top: 20px;">
+          <h3>Side-by-Side Execution Plan Translation</h3>
+          <div class="table-scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>MySQL Field</th>
+                  <th>Plain-English Meaning</th>
+                  <th>BEFORE (No Index)</th>
+                  <th>AFTER (Composite Index)</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><code>type</code></td>
+                  <td>How MySQL finds the rows</td>
+                  <td><span class="tag tag-bad">ALL</span> (reads entire table)</td>
+                  <td><span class="tag tag-good">ref</span> (direct index lookup)</td>
+                </tr>
+                <tr>
+                  <td><code>key</code></td>
+                  <td>Which index was used</td>
+                  <td><code>NULL</code> (none)</td>
+                  <td><code>idx_orders_email_status_created</code></td>
+                </tr>
+                <tr>
+                  <td><code>rows</code></td>
+                  <td>Rows MySQL examined</td>
+                  <td><strong>9,864</strong> est. (10,000 actual)</td>
+                  <td><strong>4</strong> est. (4 actual)</td>
+                </tr>
+                <tr>
+                  <td><code>Extra</code></td>
+                  <td>Extra work required</td>
+                  <td><code>Using where; Using filesort</code></td>
+                  <td><code>NULL</code> (already sorted!)</td>
+                </tr>
+                <tr>
+                  <td>Query Cost</td>
+                  <td>MySQL planner estimate</td>
+                  <td><strong>1,043</strong></td>
+                  <td><strong>1.4</strong> (745&times; lower)</td>
+                </tr>
+                <tr>
+                  <td>Actual Time</td>
+                  <td>Measured by <code>EXPLAIN ANALYZE</code></td>
+                  <td><strong class="text-red">28.0 ms</strong></td>
+                  <td><strong class="text-green">0.0493 ms</strong> (~568&times; faster)</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="two-col" style="margin-top: 20px;">
+          <div class="card">
+            <h3 class="text-red">Raw BEFORE Output</h3>
+            <pre id="raw-explain-before" class="raw-output">Loading ./data/explain_before.txt...</pre>
+          </div>
+          <div class="card">
+            <h3 class="text-green">Raw AFTER Output</h3>
+            <pre id="raw-explain-after" class="raw-output">Loading ./data/explain_after.txt...</pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Plain-English Glossary -->
+    <section class="section section-alt">
+      <div class="container">
+        <div class="section-head">
+          <h2>Key Metrics Explained Simply</h2>
+          <p>No prior performance-testing background required to understand this project.</p>
+        </div>
+        <div class="glossary-grid">
+          <div class="glossary-item">
+            <h4>Virtual Users (Threads)</h4>
+            <p>Simulated people calling the API at the exact same time (5, 50, or 100).</p>
+          </div>
+          <div class="glossary-item">
+            <h4>Avg Latency</h4>
+            <p>Mean response time. Helpful summary, though outliers can pull it upward.</p>
+          </div>
+          <div class="glossary-item">
+            <h4>p50 (Median)</h4>
+            <p>Half of all requests were faster than this number and half were slower.</p>
+          </div>
+          <div class="glossary-item">
+            <h4>p95 Latency</h4>
+            <p>95% of requests finished faster than this time &mdash; only the slowest 5% took longer.</p>
+          </div>
+          <div class="glossary-item">
+            <h4>Throughput (RPS)</h4>
+            <p>Requests completed per second. Higher RPS means the API handles more traffic.</p>
+          </div>
+          <div class="glossary-item">
+            <h4>Error Rate (%)</h4>
+            <p>Percentage of requests that failed HTTP <code>200 OK</code> or JSON assertions. Ours stayed <strong>0.00%</strong>.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- API & Reproduce -->
+    <section id="api" class="section">
+      <div class="container">
+        <div class="section-head">
+          <h2>API Endpoints &amp; Running Locally</h2>
+          <p>This live GitHub Pages site showcases the real benchmark results. Run the Spring Boot + MySQL 8 backend locally in minutes or deploy it with the included <code>app/Dockerfile</code>.</p>
+        </div>
+        <div class="two-col">
+          <div class="card">
+            <h3>REST Endpoints</h3>
+            <ul class="endpoint-list">
+              <li><code>GET /api/health</code> &mdash; returns <code>{"status": "UP"}</code></li>
+              <li><code>GET /api/orders/stats</code> &mdash; returns <code>{"totalOrders": 10000}</code></li>
+              <li><code>GET /api/orders/search?email=...&amp;status=...&amp;limit=20</code> &mdash; returns matching orders sorted newest-first</li>
+            </ul>
+            <pre class="code-block"><code>{
+  "email": "customer_042@shopmail.test",
+  "status": "DELIVERED",
+  "count": 4,
+  "orders": [ { "orderNumber": "ORD-06542", ... } ]
+}</code></pre>
+          </div>
+          <div class="card">
+            <h3>Quick Commands</h3>
+            <pre class="code-block"><code># 1. Build &amp; run 5 unit tests (no DB required)
+cd app &amp;&amp; mvn test package
+
+# 2. Run full BEFORE vs AFTER benchmark
+powershell -ExecutionPolicy Bypass -File scripts/run_benchmark.ps1
+
+# 3. Regenerate summary.json, table &amp; charts
+python scripts/generate_report.py
+powershell -ExecutionPolicy Bypass -File scripts/generate_chart.ps1</code></pre>
+            <p class="mini-note">
+              Need help explaining this in interviews? Read the
+              <a href="https://github.com/Sowmya14aa/orderapi-loadtest/blob/main/docs/INTERVIEW_GUIDE.md" target="_blank" rel="noopener noreferrer">Interview Guide</a>
+              and
+              <a href="https://github.com/Sowmya14aa/orderapi-loadtest/blob/main/README.md" target="_blank" rel="noopener noreferrer">Full README</a>.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p><strong>OrderAPI LoadTest</strong> &middot; Built for QA Engineer, Performance Tester &amp; Junior SDET roles.</p>
+      <p>
+        <a href="https://github.com/Sowmya14aa/orderapi-loadtest" target="_blank" rel="noopener noreferrer">Source Code</a> &middot;
+        <a href="https://github.com/Sowmya14aa/orderapi-loadtest/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">MIT License</a>
+      </p>
+    </div>
+  </footer>
+
+  <script src="./app.js"></script>
+</body>
+</html>
