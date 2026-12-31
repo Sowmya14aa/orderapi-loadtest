@@ -89,7 +89,3 @@ orderapi-loadtest/
    python scripts/generate_report.py
    powershell -ExecutionPolicy Bypass -File scripts/generate_chart.ps1
    ```
-
-## License
-
-MIT — see [LICENSE](LICENSE).
