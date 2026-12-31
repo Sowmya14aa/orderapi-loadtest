@@ -1,10 +1,8 @@
-# OrderAPI LoadTest — API Performance & SQL Index Optimization Lab
+# OrderAPI LoadTest
 
-**Live Interactive Dashboard:** https://sowmya14aa.github.io/orderapi-loadtest/
+**Live dashboard:** https://sowmya14aa.github.io/orderapi-loadtest/
 
-A simple, beginner-friendly **API Performance & Load Testing** project built with **Spring Boot 3.4, MySQL 8, and Apache JMeter 5.6.3**. It demonstrates — with **100% real, executed test data** — how adding **one well-ordered SQL composite index** turned a slow full-table-scan search API into a high-throughput service running up to **11.7&times; faster**.
-
-> Designed for **QA Engineer, Software Test Engineer, Automation/Performance Tester, and Junior SDET** interviews so anyone can read, run, and explain every single line.
+A Spring Boot and MySQL 8 order search API tested under load with Apache JMeter 5.6.3. I seeded 10,000 orders, tested the search endpoint with 5, 50, and 100 concurrent users before and after adding one composite index, and compared the response times, throughput, and MySQL `EXPLAIN` output.
 
 ![OrderAPI LoadTest: BEFORE vs. AFTER SQL Composite Index](results/before_vs_after_chart.png)
 
@@ -12,12 +10,12 @@ A simple, beginner-friendly **API Performance & Load Testing** project built wit
 
 ## Table of Contents
 
-1. [What Problem Does This Project Solve? (Plain English)](#1-what-problem-does-this-project-solve-plain-english)
+1. [What This Project Tests](#1-what-this-project-tests)
 2. [How the Project Works (Architecture & 3-Step Story)](#2-how-the-project-works-architecture--3-step-story)
 3. [Key Concepts Explained Simply](#3-key-concepts-explained-simply)
 4. [Real Measured Benchmark Results (BEFORE vs. AFTER)](#4-real-measured-benchmark-results-before-vs-after)
 5. [Why It Got Faster: MySQL `EXPLAIN` Proof](#5-why-it-got-faster-mysql-explain-proof)
-6. [What Happened at 100 Users? (Real-World Bottleneck Shifting)](#6-what-happened-at-100-users-real-world-bottleneck-shifting)
+6. [What Happened at 100 Users?](#6-what-happened-at-100-users)
 7. [API Reference & Sample Response](#7-api-reference--sample-response)
 8. [Folder Structure (What Every File Does)](#8-folder-structure-what-every-file-does)
 9. [How to Run It Yourself (Step by Step)](#9-how-to-run-it-yourself-step-by-step)
@@ -26,14 +24,14 @@ A simple, beginner-friendly **API Performance & Load Testing** project built wit
 
 ---
 
-## 1. What Problem Does This Project Solve? (Plain English)
+## 1. What This Project Tests
 
-Imagine an e-commerce app with **10,000 orders** in a MySQL database. A customer opens "My Orders" and filters by their **email** and **order status** (for example, `DELIVERED`), sorted newest-first.
+Suppose an e-commerce app has **10,000 orders** in MySQL. A user searches for their orders by **email** and **status** (for example, `DELIVERED`), sorted by newest first.
 
-- **Without an index (BEFORE):** MySQL acts like someone flipping through **all 10,000 pages of a book** one by one, picking out matching orders, and then sorting them. When 50 customers click search at the same time, every request gets slow.
-- **With ONE composite index (AFTER):** We add a **sorted Table of Contents** to the database (`idx_orders_email_status_created`). MySQL jumps directly to the **4 matching rows** already sorted newest-first.
+- **Without an index (BEFORE):** MySQL scans all 10,000 rows and sorts the matches on every request. When many users search at the same time, latency climbs quickly.
+- **With one composite index (AFTER):** Adding `idx_orders_email_status_created` works like a table of contents in a book. MySQL jumps straight to the 4 matching rows already sorted newest first.
 
-This project proves that difference with **Apache JMeter 5.6.3**, measures the real numbers, explains *why* it happened using MySQL `EXPLAIN`, and publishes an interactive live dashboard you can explore in your browser.
+I used **Apache JMeter 5.6.3** to measure both cases and saved the raw `.jtl` logs and `EXPLAIN` outputs in this repo so anyone can verify or re-run the numbers.
 
 ---
 
@@ -75,9 +73,9 @@ If you are new to performance testing, here is every term used in this repo:
 
 ## 4. Real Measured Benchmark Results (BEFORE vs. AFTER)
 
-Every number below is generated from raw Apache JMeter `.jtl` files inside [`results/before/`](results/before/) and [`results/after/`](results/after/). **Zero mock or invented metrics.**
+All numbers below come directly from the raw Apache JMeter `.jtl` files in [`results/before/`](results/before/) and [`results/after/`](results/after/).
 
-**Fair Test Setup:** Same machine, same 10,000-row table, same Spring Boot JAR (`HikariCP max-pool-size=20`), same `jmeter/search_params.csv` (500 distinct customer/status pairs), same `.jmx` test plan, warm-up requests before each phase, `15s` duration per concurrency stage.
+**Test setup:** Same machine, same 10,000-row table, same Spring Boot JAR (`HikariCP max-pool-size=20`), same `jmeter/search_params.csv` (500 email/status pairs), same `.jmx` test plan, warm-up requests before each run, and `15s` per user level.
 
 | Users | Metric | BEFORE (No Index) | AFTER (Composite Index) | Change |
 | ---: | :--- | ---: | ---: | ---: |
@@ -146,13 +144,13 @@ Why this column order works (**Leftmost Prefix Rule**):
 
 ---
 
-## 6. What Happened at 100 Users? (Real-World Bottleneck Shifting)
+## 6. What Happened at 100 Users?
 
-A great lesson from real performance testing is **honesty when numbers aren't uniformly green**:
+The 100-user result is worth calling out instead of hiding:
 
-- At **5 and 50 users**, the database was the clear bottleneck. Removing the full table scan reduced p95 latency by **90% – 93%** and pushed throughput up to **4,225.93 RPS**.
-- At **100 zero-think-time concurrent users**, all three heavy processes — **JMeter**, **Spring Boot** (Tomcat + `HikariCP max-pool-size=20`), and **MySQL 8** — were running on **one Windows laptop**. Even though the SQL query stayed fast (`p50` dropped `32 ms` &rarr; `14 ms`, `p99` dropped `1,821 ms` &rarr; `949 ms`, `max` dropped `6,935 ms` &rarr; `1,886 ms`), CPU/thread contention spiked between seconds 4 and 11 (pushing `p95` to `497 ms`, before recovering to `2,593 req/s` at `5.4 ms` avg in the final second).
-- **Takeaway for interviews:** Fixing one bottleneck reveals the next. In production, the load generator always runs on a separate machine from the API and database.
+- At **5 and 50 users**, the database was the main bottleneck. Removing the full table scan cut p95 latency by **90% to 93%** and pushed throughput up to **4,225.93 RPS**.
+- At **100 concurrent users** with no think time, **JMeter**, **Spring Boot** (Tomcat + `HikariCP max-pool-size=20`), and **MySQL 8** were all running on the same Windows laptop. Median (`p50`) still dropped from `32 ms` to `14 ms`, `p99` dropped from `1,821 ms` to `949 ms`, and max dropped from `6,935 ms` to `1,886 ms`, but CPU contention spikes between seconds 4 and 11 pushed `p95` up to `497 ms`. In the final second, throughput recovered to `2,593 req/s` at `5.4 ms` average.
+- Once the database query was fast, the local machine became the bottleneck. In a real setup, JMeter should run on a separate machine from the API and database.
 
 ---
 
