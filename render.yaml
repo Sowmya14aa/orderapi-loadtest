@@ -1,3 +1,9 @@
+databases:
+  - name: orderapi-db
+    databaseName: orderapi_db
+    user: orderapi_user
+    plan: free
+
 services:
   - type: web
     name: orderapi-loadtest
@@ -9,9 +15,25 @@ services:
     envVars:
       - key: SERVER_PORT
         value: "8085"
-      - key: DB_URL
-        sync: false
+      - key: SPRING_PROFILES_ACTIVE
+        value: "render"
+      - key: DB_HOST
+        fromDatabase:
+          name: orderapi-db
+          property: host
+      - key: DB_PORT
+        fromDatabase:
+          name: orderapi-db
+          property: port
+      - key: DB_NAME
+        fromDatabase:
+          name: orderapi-db
+          property: database
       - key: DB_USER
-        sync: false
+        fromDatabase:
+          name: orderapi-db
+          property: user
       - key: DB_PASSWORD
-        sync: false
+        fromDatabase:
+          name: orderapi-db
+          property: password
