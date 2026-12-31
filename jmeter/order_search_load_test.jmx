@@ -110,6 +110,12 @@
           </ResponseAssertion>
           <hashTree/>
 
+          <!-- Small pause between requests (think time) so tests feel like real users -->
+          <ConstantTimer guiclass="ConstantTimerGui" testclass="ConstantTimer" testname="User Think Time" enabled="true">
+            <stringProp name="ConstantTimer.delay">${__P(thinkTimeMs,50)}</stringProp>
+          </ConstantTimer>
+          <hashTree/>
+
         </hashTree>
       </hashTree>
     </hashTree>

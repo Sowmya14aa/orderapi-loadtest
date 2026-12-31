@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: orderapi-loadtest
+    runtime: docker
+    dockerfilePath: ./app/Dockerfile
+    dockerContext: ./app
+    plan: free
+    healthCheckPath: /api/health
+    envVars:
+      - key: SERVER_PORT
+        value: "8085"
+      - key: DB_URL
+        sync: false
+      - key: DB_USER
+        sync: false
+      - key: DB_PASSWORD
+        sync: false

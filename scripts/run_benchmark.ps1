@@ -19,7 +19,8 @@ param(
     [string]$PythonExe  = "C:\Users\ASUS\AppData\Local\Programs\Python\Python314\python.exe",
     [int]$MySqlPort     = 3307,
     [int]$ApiPort       = 8085,
-    [int]$DurationSec   = 20
+    [int]$DurationSec   = 20,
+    [int]$ThinkTimeMs   = 50
 )
 
 $ErrorActionPreference = "Stop"
@@ -98,10 +99,11 @@ port=$ApiPort
 threads=$u
 rampup=$r
 duration=$DurationSec
+thinkTimeMs=$ThinkTimeMs
 csvFile=$($CsvPath -replace '\\', '/')
 "@ | Set-Content -Path $propsFile -Encoding ascii
 
-        Write-Output ">>> [$PhaseName] Running JMeter: $u concurrent users (ramp-up ${r}s, duration ${DurationSec}s)..."
+        Write-Output ">>> [$PhaseName] Running JMeter: $u concurrent users (ramp-up ${r}s, duration ${DurationSec}s, thinkTime ${ThinkTimeMs}ms)..."
         $prev = $ErrorActionPreference
         $ErrorActionPreference = "Continue"
         $null | & $jmeterBat -n -t "$JmxPath" -q "$propsFile" -l "$jtlOut" -j "$jLog" 2>&1 |

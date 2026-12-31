@@ -6,11 +6,11 @@
 +--------+------------+---------------------------------+--------------+----------------+-----------+-------------+----------+--------+------+------------+---------+---------------+---------+------------+
 | Table  | Non_unique | Key_name                        | Seq_in_index | Column_name    | Collation | Cardinality | Sub_part | Packed | Null | Index_type | Comment | Index_comment | Visible | Expression |
 +--------+------------+---------------------------------+--------------+----------------+-----------+-------------+----------+--------+------+------------+---------+---------------+---------+------------+
-| orders |          0 | PRIMARY                         |            1 | id             | A         |        9873 |     NULL |   NULL |      | BTREE      |         |               | YES     | NULL       |
-| orders |          0 | uk_order_number                 |            1 | order_number   | A         |        9873 |     NULL |   NULL |      | BTREE      |         |               | YES     | NULL       |
+| orders |          0 | PRIMARY                         |            1 | id             | A         |        9864 |     NULL |   NULL |      | BTREE      |         |               | YES     | NULL       |
+| orders |          0 | uk_order_number                 |            1 | order_number   | A         |        9864 |     NULL |   NULL |      | BTREE      |         |               | YES     | NULL       |
 | orders |          1 | idx_orders_email_status_created |            1 | customer_email | A         |         500 |     NULL |   NULL |      | BTREE      |         |               | YES     | NULL       |
 | orders |          1 | idx_orders_email_status_created |            2 | status         | A         |        2500 |     NULL |   NULL |      | BTREE      |         |               | YES     | NULL       |
-| orders |          1 | idx_orders_email_status_created |            3 | created_at     | D         |        9873 |     NULL |   NULL |      | BTREE      |         |               | YES     | NULL       |
+| orders |          1 | idx_orders_email_status_created |            3 | created_at     | D         |        9864 |     NULL |   NULL |      | BTREE      |         |               | YES     | NULL       |
 +--------+------------+---------------------------------+--------------+----------------+-----------+-------------+----------+--------+------+------------+---------+---------------+---------+------------+
 +----------------------------------+
 | section                          |
@@ -30,7 +30,7 @@
 +------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
 | EXPLAIN                                                                                                                                                                                                                                                                                  |
 +------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
-| -> Limit: 20 row(s)  (cost=1.4 rows=4) (actual time=0.0405..0.0493 rows=4 loops=1)
-    -> Index lookup on orders using idx_orders_email_status_created (customer_email='customer_042@shopmail.test', status='DELIVERED')  (cost=1.4 rows=4) (actual time=0.0397..0.0482 rows=4 loops=1)
+| -> Limit: 20 row(s)  (cost=1.4 rows=4) (actual time=0.0432..0.0525 rows=4 loops=1)
+    -> Index lookup on orders using idx_orders_email_status_created (customer_email='customer_042@shopmail.test', status='DELIVERED')  (cost=1.4 rows=4) (actual time=0.0424..0.0512 rows=4 loops=1)
  |
 +------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+

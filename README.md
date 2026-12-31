@@ -23,9 +23,9 @@ It has 10,000 orders in MySQL. I tested the search endpoint with 5, 50, and 100 
 
 ## SQL Change Made
 
-Before the index, MySQL checked all **10,000 rows** on every search (`28.0 ms`).
+Before the index, MySQL checked all **10,000 rows** on every search (`10.8 ms`).
 
-After adding this one index in `db/03_add_index.sql`, MySQL checked only **4 rows** (`0.0493 ms`):
+After adding this one index in `db/03_add_index.sql`, MySQL checked only **4 rows** (`0.0525 ms`):
 
 ```sql
 CREATE INDEX idx_orders_email_status_created
@@ -34,24 +34,24 @@ ON orders (customer_email, status, created_at DESC);
 
 ## Results (Before vs. After)
 
-Each test ran for 15 seconds with 5, 50, and 100 users using `jmeter/order_search_load_test.jmx` and `jmeter/search_params.csv`.
+Each test ran for 15 seconds with a 50 ms pause between requests (think time) using `jmeter/order_search_load_test.jmx` and `jmeter/search_params.csv`.
 
 | Users | Metric | Before (No Index) | After (With Index) |
 | ---: | :--- | ---: | ---: |
-| 5 | Avg Time | 15.41 ms | 1.20 ms |
-| 5 | p95 Time | 20.00 ms | 2.00 ms |
-| 5 | Requests/sec | 303.07 | 3545.40 |
+| 5 | Avg Time | 22.84 ms | 5.56 ms |
+| 5 | p95 Time | 35.00 ms | 11.00 ms |
+| 5 | Requests/sec | 59.25 | 73.85 |
 | 5 | Errors | 0% | 0% |
-| 50 | Avg Time | 72.47 ms | 9.58 ms |
-| 50 | p95 Time | 263.00 ms | 18.00 ms |
-| 50 | Requests/sec | 576.15 | 4225.93 |
+| 50 | Avg Time | 24.05 ms | 5.56 ms |
+| 50 | p95 Time | 41.00 ms | 12.00 ms |
+| 50 | Requests/sec | 500.10 | 676.61 |
 | 50 | Errors | 0% | 0% |
-| 100 | Avg Time | 109.19 ms | 96.56 ms |
-| 100 | p95 Time | 369.00 ms | 497.00 ms |
-| 100 | Requests/sec | 591.17 | 607.14 |
+| 100 | Avg Time | 61.82 ms | 4.71 ms |
+| 100 | p95 Time | 173.00 ms | 12.00 ms |
+| 100 | Requests/sec | 534.86 | 1144.46 |
 | 100 | Errors | 0% | 0% |
 
-At 100 users, JMeter, Spring Boot, and MySQL were all running on the same laptop, so CPU limits slowed down the 95th percentile. Full raw files are in [`results/`](results/).
+Full raw files are in [`results/`](results/).
 
 ## Folder Structure
 
@@ -62,7 +62,8 @@ orderapi-loadtest/
 ├── jmeter/    # JMeter test plan and CSV search data
 ├── scripts/   # Scripts to run the benchmark and build charts
 ├── results/   # Real JMeter .jtl files, EXPLAIN output, table, and charts
-└── docs/      # Live GitHub Pages dashboard
+├── docs/      # Live GitHub Pages dashboard
+└── render.yaml # Render Docker config for hosting the API
 ```
 
 ## How to Run
@@ -81,7 +82,8 @@ orderapi-loadtest/
      -JavaHome "C:\path\to\jdk-21" `
      -JMeterHome "C:\path\to\apache-jmeter-5.6.3" `
      -PythonExe "python" `
-     -DurationSec 15
+     -DurationSec 15 `
+     -ThinkTimeMs 50
    ```
 
 3. **Rebuild table and charts**

@@ -77,13 +77,13 @@ function renderKPIs() {
   const box = document.getElementById("insight-box");
   if (selectedUsers === "5") {
     box.className = "callout";
-    box.innerHTML = `<strong>5 Users Takeaway:</strong> Without an index, every request scanned all 10,000 rows (${b.avg_ms} ms avg). Adding one composite index dropped latency to <strong>${a.avg_ms} ms</strong> and increased throughput <strong>${(a.rps / b.rps).toFixed(2)}&times;</strong> to <strong>${a.rps.toLocaleString()} RPS</strong>.`;
+    box.innerHTML = `<strong>5 Users (50 ms think time):</strong> Average latency dropped from <strong>${b.avg_ms} ms</strong> to <strong>${a.avg_ms} ms</strong> (<strong>75.7% faster</strong>), and p95 fell from <strong>${b.p95_ms} ms</strong> to <strong>${a.p95_ms} ms</strong> with <strong>0 errors</strong>.`;
   } else if (selectedUsers === "50") {
     box.className = "callout";
-    box.innerHTML = `<strong>50 Users Takeaway:</strong> Under heavy load, p95 latency fell from <strong>${b.p95_ms} ms</strong> to <strong>${a.p95_ms} ms</strong> (<strong>93.2% faster</strong>) while throughput peaked at <strong>${a.rps.toLocaleString()} RPS</strong> with <strong>0 errors</strong> across ${a.samples.toLocaleString()} requests.`;
+    box.innerHTML = `<strong>50 Users (50 ms think time):</strong> Average latency dropped from <strong>${b.avg_ms} ms</strong> to <strong>${a.avg_ms} ms</strong> (<strong>76.9% faster</strong>), p95 fell from <strong>${b.p95_ms} ms</strong> to <strong>${a.p95_ms} ms</strong>, and throughput rose to <strong>${a.rps.toLocaleString()} RPS</strong>.`;
   } else {
-    box.className = "callout callout-warn";
-    box.innerHTML = `<strong>100 Users Takeaway (Real Bottleneck Shifting):</strong> With 100 zero-think-time users running on one laptop (JMeter + Spring Boot + HikariCP pool of 20 + MySQL 8 sharing CPU), the SQL index still cut median (<code>p50</code>) latency from <strong>${b.p50_ms} ms &rarr; ${a.p50_ms} ms</strong> and worst-case max from <strong>${b.max_ms.toLocaleString()} ms &rarr; ${a.max_ms.toLocaleString()} ms</strong>, while mid-run CPU contention spiked <code>p95</code> to <strong>${a.p95_ms} ms</strong> (recovering to 2,593 req/s at 5.4 ms avg in the final second).`;
+    box.className = "callout";
+    box.innerHTML = `<strong>100 Users (50 ms think time):</strong> Average latency dropped from <strong>${b.avg_ms} ms</strong> to <strong>${a.avg_ms} ms</strong> (<strong>92.4% faster</strong>), p95 dropped from <strong>${b.p95_ms} ms</strong> to <strong>${a.p95_ms} ms</strong> (<strong>93.1% faster</strong>), and throughput more than doubled to <strong>${a.rps.toLocaleString()} RPS</strong> (<strong>2.14&times;</strong>).`;
   }
 }
 
@@ -213,7 +213,7 @@ function setupSimulator() {
       if (idx >= 100) {
         clearInterval(simTimer);
         simTimer = null;
-        status.innerHTML = `<strong class="text-red">Done!</strong> Examined <strong>10,000 rows</strong> (100/100 blocks) and sorted results. Real MySQL <code>EXPLAIN ANALYZE</code> time: <strong>28.0 ms</strong>.`;
+        status.innerHTML = `<strong class="text-red">Done!</strong> Examined <strong>10,000 rows</strong> (100/100 blocks) and sorted results. Real MySQL <code>EXPLAIN ANALYZE</code> time: <strong>10.8 ms</strong>.`;
       }
     }, 35);
   });
@@ -221,7 +221,7 @@ function setupSimulator() {
   document.getElementById("sim-after-btn").addEventListener("click", () => {
     resetTiles();
     tiles.forEach((t, i) => t.classList.add(i === 74 ? "matched" : "skipped"));
-    status.innerHTML = `<strong class="text-green">Instant Jump!</strong> Using <code>idx_orders_email_status_created</code> (<code>type = ref</code>), MySQL jumped straight to the <strong>4 matching rows</strong> with zero filesort. Real MySQL <code>EXPLAIN ANALYZE</code> time: <strong>0.0493 ms</strong> (~568&times; faster)!`;
+    status.innerHTML = `<strong class="text-green">Instant Jump!</strong> Using <code>idx_orders_email_status_created</code> (<code>type = ref</code>), MySQL jumped straight to the <strong>4 matching rows</strong> with zero filesort. Real MySQL <code>EXPLAIN ANALYZE</code> time: <strong>0.0525 ms</strong> (~206&times; faster)!`;
   });
 
   document.getElementById("sim-reset-btn").addEventListener("click", () => {
